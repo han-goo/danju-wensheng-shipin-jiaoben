@@ -4,8 +4,10 @@
 For each case in cases.json it:
   1. Expands the one-line input into a full script with SKILL.md as the
      system prompt (the real skill instructions).
-  2. Asks a judge model to score the output against a fixed 10-item checklist.
-  3. Fails the run if any case is below EVAL_THRESHOLD.
+  2. Expands the same input a second time and measures run-to-run similarity,
+     which is the operational test of determinism.
+  3. Asks a judge model to score the output against a fixed 10-item checklist.
+  4. Fails the run if any case is below EVAL_THRESHOLD or DETERMINISM_THRESHOLD.
 
 Uses an OpenAI-compatible endpoint via OPENAI_API_KEY / OPENAI_BASE_URL.
 If no API key is configured the run SKIPS (exit 0) so fork PRs do not fail.
@@ -16,8 +18,10 @@ Env:
   EVAL_MODEL          model for both roles (default gpt-4o-mini)
   GEN_TEMPERATURE     generation temperature (default 0, for determinism)
   EVAL_THRESHOLD      min passing score, 0-10 (default 8)
+  DETERMINISM_THRESHOLD  min run-to-run similarity, 0-1 (default 0.85)
   EVAL_CALL_TIMEOUT   per-call seconds (default 120)
 """
+import difflib
 import json
 import os
 import pathlib
@@ -81,11 +85,13 @@ def main():
     model = os.environ.get("EVAL_MODEL", "gpt-4o-mini")
     temperature = float(os.environ.get("GEN_TEMPERATURE", "0"))
     threshold = int(os.environ.get("EVAL_THRESHOLD", "8"))
+    det_threshold = float(os.environ.get("DETERMINISM_THRESHOLD", "0.85"))
     skill_text = SKILL.read_text(encoding="utf-8")
     cases = json.loads(CASES.read_text(encoding="utf-8"))
     checklist_txt = "\n".join(f"{i + 1}. {c}" for i, c in enumerate(CHECKLIST))
 
-    print(f"model={model} temperature={temperature} threshold={threshold} cases={len(cases)}\n")
+    print(f"model={model} temperature={temperature} threshold={threshold} "
+          f"determinism>={det_threshold} cases={len(cases)}\n")
     results, any_failed = [], False
 
     for case in cases:
@@ -98,6 +104,15 @@ def main():
                 ],
             )
             output = gen.choices[0].message.content
+            gen2 = client.chat.completions.create(
+                model=model, temperature=temperature,
+                messages=[
+                    {"role": "system", "content": skill_text},
+                    {"role": "user", "content": case["input"] + GEN_SUFFIX},
+                ],
+            )
+            output2 = gen2.choices[0].message.content
+            similarity = difflib.SequenceMatcher(None, output, output2).ratio()
             judge = client.chat.completions.create(
                 model=model, temperature=0,
                 messages=[
@@ -107,18 +122,18 @@ def main():
             )
             score, fails = parse_verdict(judge.choices[0].message.content)
         except Exception as exc:  # a failed call/parse is itself a failing case
-            score, fails = -1, [{"n": 0, "why": f"{type(exc).__name__}: {str(exc)[:200]}"}]
+            score, fails, similarity = -1, [{"n": 0, "why": f"{type(exc).__name__}: {str(exc)[:200]}"}], 0.0
 
-        ok = score >= threshold
+        ok = score >= threshold and similarity >= det_threshold
         any_failed = any_failed or not ok
-        results.append((case["id"], score, ok))
-        print(f"[{'PASS' if ok else 'FAIL'}] {case['id']}: {score}/10")
+        results.append((case["id"], score, similarity, ok))
+        print(f"[{'PASS' if ok else 'FAIL'}] {case['id']}: {score}/10  determinism={similarity:.2f}")
         for f in fails:
             print(f"        x item {f.get('n')}: {f.get('why')}")
 
     print("\n=== Summary ===")
-    for cid, score, ok in results:
-        print(f"  {'PASS' if ok else 'FAIL'}  {cid}: {score}/10")
+    for cid, score, sim, ok in results:
+        print(f"  {'PASS' if ok else 'FAIL'}  {cid}: {score}/10  determinism={sim:.2f}")
     if any_failed:
         print("\nOne or more cases scored below threshold — SKILL.md likely has a gap.")
         sys.exit(1)

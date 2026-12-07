@@ -2,12 +2,14 @@
 
 Automated completeness and determinism check for the skill. For every case in
 [`cases.json`](./cases.json), it (1) expands the one-line input into a full
-script using the real `SKILL.md` as the system prompt, then (2) asks a judge
-model to score the output against a fixed 10-item checklist. Any case below the
-threshold fails the run, so a careless edit cannot silently regress quality.
+script using the real `SKILL.md` as the system prompt, (2) expands the same input
+a second time and measures run-to-run similarity — the operational test of
+determinism — and (3) asks a judge model to score the output against a fixed
+10-item checklist. A case fails if its score or its similarity is below the
+thresholds, so a careless edit cannot silently regress quality or stability.
 
-对每个一句话用例：先用 `SKILL.md` 作为系统提示生成完整脚本，再让评审模型按固定
-10 项清单打分，低于阈值即判定失败，防止改动让质量悄悄回退。
+对每个一句话用例：先用 `SKILL.md` 生成完整脚本，再重复生成一次并比对相似度（确定性
+的操作化检验），最后由评审模型按 10 项清单打分；分数或相似度低于阈值即判定失败。
 
 ## Setup · 配置
 
@@ -28,7 +30,8 @@ python evals/run_evals.py
 ```
 
 Knobs: `EVAL_MODEL` (default `gpt-4o-mini`), `EVAL_THRESHOLD` (default `8`),
-`GEN_TEMPERATURE` (default `0`), `EVAL_CALL_TIMEOUT` (default `120`).
+`DETERMINISM_THRESHOLD` (default `0.85`), `GEN_TEMPERATURE` (default `0`),
+`EVAL_CALL_TIMEOUT` (default `120`).
 
 ## Checklist · 评分清单
 
