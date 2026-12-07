@@ -85,11 +85,11 @@ Default movement is always smooth and small; large motion is never invented.
 | ID | Condition | Fixed default |
 |---|---|---|
 | R-COL-01 | no tone stated | natural, low-saturation |
-| R-LIT-03 match (golden hour) | warm amber |
-| R-LIT-06 match (night ext.) | cool blue |
-| R-COL-02 | tech / sci-fi hint | teal-and-orange |
-| R-COL-03 | retro / vintage hint | faded warm, lifted blacks |
-| R-COL-04 | noir / 黑色电影 hint | high-contrast desaturated |
+| R-COL-02 | golden-hour match (R-LIT-03) | warm amber |
+| R-COL-03 | night-exterior match (R-LIT-06) | cool blue |
+| R-COL-04 | tech / sci-fi hint | teal-and-orange |
+| R-COL-05 | retro / vintage hint | faded warm, lifted blacks |
+| R-COL-06 | noir / 黑色电影 hint | high-contrast desaturated |
 
 ## 9. Style & Look · 风格质感
 

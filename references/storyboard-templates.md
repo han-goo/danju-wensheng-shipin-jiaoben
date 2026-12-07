@@ -85,6 +85,16 @@ shots.
   water, wind, light).
 - Beat 3: movement eases; nature ambience only.
 
+### Abstract / Scene-only · 抽象与纯场景（one-take）
+Use when the sentence names no character or object — only a place, weather, or
+mood (e.g. "雨夜的城市街道"). The setting itself is the subject.
+- Beat 1: wide establishing shot, deep focus; state time, weather, and the
+  strongest light source.
+- Beat 2: slow lateral dolly or push-in; one weather/motion element (rain, mist,
+  neon reflections, drifting steam, passing headlights).
+- Beat 3: movement eases on a graphic composition; ambience only, no characters.
+- Never add a person, vehicle, or animal the sentence did not mention.
+
 ### Person · 人物
 - Single continuous action → one-take, medium shot, eye-level, breath-like float.
 - Narrative action → multi-shot; map any emotion via visual-cause table.
