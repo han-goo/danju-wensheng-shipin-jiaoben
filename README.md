@@ -2,6 +2,11 @@
 
 **Turn a single sentence into a complete, deterministic, model-ready text-to-video script — with zero follow-up questions.**
 
+> [!NOTE]
+> **文生视频 1.0（稳定基线）** — 本仓库只解决“一句话 → 确定性脚本”，不含人物一致性与多段拼接能力。需要角色锁定、长片分段与接缝处理，请使用升级版 **[文生视频 2.0](https://github.com/han-goo/wensheng-shipin-2.0)**。
+>
+> **v1.0 (stable baseline)** — rule-based one-sentence expansion only. For character locking, long-form segmentation and stitching, use **[v2.0](https://github.com/han-goo/wensheng-shipin-2.0)**.
+
 Optimized for [Muse](https://muse.com), and adaptable to Sora, Veo, Seedance, Kling, Runway and other video generators.
 
 [中文文档](./README.zh-CN.md)
@@ -73,7 +78,7 @@ export OPENAI_BASE_URL="https://api.openai.com/v1"   # any compatible endpoint
 python evals/run_evals.py
 ```
 
-Each case is generated from the real `SKILL.md` and scored by a judge model against a fixed 10-item checklist; a case below the threshold fails. Details in [`evals/README.md`](./evals/README.md).
+Each case is generated from the real `SKILL.md` and scored by a judge model against a fixed checklist; a case below the threshold fails. Details in [`evals/README.md`](./evals/README.md).
 
 ## Adapting to other models
 
