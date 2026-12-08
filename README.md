@@ -1,4 +1,6 @@
-# One-Line → Video Script
+# 单句文生视频脚本引擎
+
+*One-Line → Video Script*
 
 **Turn a single sentence into a complete, deterministic, model-ready text-to-video script — with zero follow-up questions.**
 
@@ -55,7 +57,7 @@ See [`SKILL.md`](./SKILL.md) for the full workflow.
 As an agent skill, clone and place the directory where your agent loads skills, then reference `SKILL.md`:
 
 ```bash
-git clone https://github.com/han-goo/one-line-to-video-script.git
+git clone https://github.com/han-goo/danju-wensheng-shipin-jiaoben.git
 ```
 
 You can also open `SKILL.md` and its `references/` directly in any LLM client and paste a sentence as the user message.
@@ -73,6 +75,8 @@ Output: a complete five-second cinematic script with explicit timed beats, camer
 ## Evals
 
 ```bash
+python -m pip install -r evals/requirements.txt
+python -m unittest discover -s evals/tests -p 'test_*.py' -v
 export OPENAI_API_KEY="your-key"
 export OPENAI_BASE_URL="https://api.openai.com/v1"   # any compatible endpoint
 python evals/run_evals.py
